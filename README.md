@@ -4,6 +4,8 @@ An offline-first travel companion PWA. The premise: your journey does not stop w
 
 Built as a single-page React app with no backend, no account, and no analytics. Everything lives in your browser.
 
+**Live:** https://joyy02876.github.io/travelmate/ — deployed from `main` by GitHub Pages Actions.
+
 ## The experience
 
 - **Midnight Yacht Club design** — deep navy, champagne gold and sea-glass teal, Fraunces display serif with Manrope UI type, phone-first layout with a five-tab bar.
