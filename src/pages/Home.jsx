@@ -84,7 +84,7 @@ export default function Home() {
           </div>
           <div className="stat-row" style={{ marginTop: 6 }}>
             <div className="stat">
-              <b>6</b>
+              <b>3</b>
               <span>{t('home.stat1')}</span>
             </div>
             <span className="sep" />

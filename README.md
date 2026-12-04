@@ -1,6 +1,6 @@
 # TRAVELMATE — Beyond the signal
 
-An offline-first travel companion PWA. The premise: your journey does not stop when the network does. Check in with a local boarding pass, cross the Channel through a six-stage signal loss, play five onboard games, and seal your memories in a capsule that only reopens when the crossing is over.
+An offline-first travel companion PWA. The premise: your journey does not stop when the network does. Check in with a local boarding pass, lose the signal into a three-stage tunnel transition, land straight in the five onboard games, and seal your memories in a capsule that only reopens when the crossing is over.
 
 Built as a single-page React app with no backend, no account, and no analytics. Everything lives in your browser.
 
@@ -8,7 +8,7 @@ Built as a single-page React app with no backend, no account, and no analytics. 
 
 - **Midnight Yacht Club design** — deep navy, champagne gold and sea-glass teal, Fraunces display serif with Manrope UI type, phone-first layout with a five-tab bar.
 - **Offline-first check-in** — choose a name, home port, onboard rank and emblem. Optionally protect the pass with a 4–6 digit PIN hashed locally with PBKDF2-SHA256 (WebCrypto). Returning passengers unlock the same pass; nothing is uploaded.
-- **Signal loss simulation** — one tap cuts the simulated signal. Six timed events run over ~35 seconds: unstable connection, shaking sea, gold cracks, a canvas tunnel of drifting glyphs, a channel flash, automatic EN/FR interface switches, and a golden light on arrival. A real network loss triggers the same sequence.
+- **Signal loss simulation** — one tap cuts the simulated signal. Three timed events run over ~6 seconds: unstable connection, shaking sea with gold cracks, then the tunnel entrance with a canvas tunnel of drifting glyphs and a channel flash. Two seconds later the app switches to the offline games. A real network loss triggers the same sequence.
 - **Five onboard games** — Ocean Detective (count the fish), travel riddles, memory reef (three difficulties), destination predictions, and crew challenges.
 - **Sealed capsule** — write notes, predictions and drawings, then seal the capsule. Three fragments are earned in the observation, riddle and memory games. Once the crossing ends and all three fragments are collected, the capsule opens and the journey is archived.
 - **Surf log** — ten curated spots with level, season, swell and travel notes; pin favourites and turn any spot into a destination prediction. Fully consultable offline.
@@ -29,7 +29,7 @@ npm run preview  # serve the production build
 npm run lint
 ```
 
-Open the app, sign a pass, then go to **Traversée** and tap **Couper le signal** to see the full cinematic sequence. Use **Avancer d'une escale** to step through it manually. To test real offline behaviour, run `npm run preview`, load the app once, then switch the browser to offline and reload.
+Open the app, sign a pass, then go to **Traversée** and tap **Couper le signal**. The tunnel plays, then the app lands on **Jeux** automatically. Use **Avancer d'une escale** to step through it manually; reaching the tunnel also opens the games. To test real offline behaviour, run `npm run preview`, load the app once, then switch the browser to offline and reload.
 
 ## Deploy
 
@@ -61,5 +61,5 @@ public/         icons, offline.html
 
 ## Notes
 
-- The signal simulation and the real `online`/`offline` events share the same state machine; reconnecting resets the sequence and restores the interface language.
+- The signal simulation and the real `online`/`offline` events share the same state machine; reconnecting resets the sequence to 0/3.
 - `prefers-reduced-motion` disables the tunnel, cracks, flash, light and shake while keeping all functional feedback.

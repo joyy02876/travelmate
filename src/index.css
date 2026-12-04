@@ -698,7 +698,7 @@ html[data-theme='day'] .field input:focus, html[data-theme='day'] .field select:
 .dial.is-offline .dial__core { background: radial-gradient(circle at 35% 30%, #ffc5b6, var(--coral) 60%, #8d3a28); box-shadow: none; }
 @keyframes dialPulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.85); opacity: 0; } }
 
-.step-track { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.step-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .step-track button {
   border: 0; background: transparent; padding: 6px 0; display: grid; gap: 5px; justify-items: center;
   color: var(--faint); font-size: .52rem; font-weight: 750; letter-spacing: .06em; text-transform: uppercase;

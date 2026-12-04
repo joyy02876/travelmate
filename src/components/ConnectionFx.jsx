@@ -48,7 +48,7 @@ function TunnelCanvas({ step }) {
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       const elapsed = (now - start) / 1000
-      const target = stepRef.current >= 6 ? 30 : 10
+      const target = stepRef.current >= 3 ? 24 : 10
       speed += (target - speed) * Math.min(1, dt * 2.4)
 
       ctx.fillStyle = 'rgba(3, 7, 13, 0.34)'
@@ -142,15 +142,15 @@ const CRACKS = [
 ]
 
 export default function ConnectionFx() {
-  const { step, state } = useStore()
+  const { step, state, gamesMode } = useStore()
 
   if (typeof window === 'undefined') return null
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null
-  if (step < 2) return null
+  if (gamesMode || step < 2) return null
 
   const event = step > 0 ? EVENTS[step - 1] : null
   const copy = event ? event[state.lang] || event.fr : null
-  const inTunnel = step >= 3 && step <= 5
+  const inTunnel = step >= 3
 
   return createPortal(
     <>
@@ -179,7 +179,6 @@ export default function ConnectionFx() {
       )}
 
       {step === 3 && <div className="tflash" key="flash" aria-hidden="true" />}
-      {step === 6 && <div className="tlight" key="light" aria-hidden="true" />}
 
       {inTunnel && copy && (
         <div

@@ -2,7 +2,7 @@ export const LEVELS = ['deckhand', 'navigator', 'captain']
 export const EMBLEMS = ['wave', 'anchor', 'sun', 'shell']
 export const JOURNEY_TYPES = ['train', 'plane', 'bus', 'car', 'boat', 'other']
 
-export const EVENT_TIMES = [1500, 5000, 9500, 14500, 19500, 25000]
+export const EVENT_TIMES = [1200, 3400, 6200]
 
 export const EVENTS = [
   {
@@ -23,24 +23,6 @@ export const EVENTS = [
     fr: { title: 'Entrée du tunnel', msg: 'Vous entrez dans le tunnel.' },
     en: { title: 'Entering the tunnel', msg: 'You are entering the tunnel.' }
   },
-  {
-    id: 4,
-    icon: 'flag',
-    fr: { title: 'Contrôle britannique', msg: 'British Control : interface en anglais.' },
-    en: { title: 'British control', msg: 'British Control: interface switched to English.' }
-  },
-  {
-    id: 5,
-    icon: 'home',
-    fr: { title: 'Retour en France', msg: 'Retour en France : interface en français.' },
-    en: { title: 'Back to France', msg: 'Back to France: interface switched to French.' }
-  },
-  {
-    id: 6,
-    icon: 'family',
-    fr: { title: 'Pause en famille', msg: 'C’est l’heure de la pause ! Rendons ce voyage mémorable.' },
-    en: { title: 'Family break', msg: 'Time for a break! Let’s make this journey memorable.' }
-  }
 ]
 
 export const RIDDLES = [

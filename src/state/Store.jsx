@@ -98,6 +98,7 @@ export function StoreProvider({ children }) {
   const [state, setState] = useState(() => makeDefaultState())
   const [hydrated, setHydrated] = useState(false)
   const [step, setStep] = useState(0)
+  const [gamesMode, setGamesMode] = useState(false)
   const [simOffline, setSimOffline] = useState(false)
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [msg, setMsg] = useState('')
@@ -110,7 +111,6 @@ export function StoreProvider({ children }) {
   const onlineRef = useRef(online)
   const simRef = useRef(simOffline)
   const wasOfflineRef = useRef(false)
-  const langBeforeRef = useRef(null)
 
   stateRef.current = state
   stepRef.current = step
@@ -180,12 +180,12 @@ export function StoreProvider({ children }) {
 
   useEffect(() => {
     const root = document.documentElement
-    if (step >= 3) root.dataset.crossing = 'true'
+    if (step >= EVENTS.length && !gamesMode) root.dataset.crossing = 'true'
     else delete root.dataset.crossing
     return () => {
       delete root.dataset.crossing
     }
-  }, [step])
+  }, [step, gamesMode])
 
   useEffect(() => {
     const goOnline = () => setOnline(true)
@@ -218,11 +218,9 @@ export function StoreProvider({ children }) {
       if (wasOfflineRef.current) {
         wasOfflineRef.current = false
         if (stepRef.current > 0) setStep(0)
-        if (stateRef.current.signedIn) {
-          if (langBeforeRef.current) setLang(langBeforeRef.current)
-          toast(tLang(lang(), 'toast.online'))
-        }
+        if (stateRef.current.signedIn) toast(tLang(lang(), 'toast.online'))
       }
+      if (gamesMode) setGamesMode(false)
       return undefined
     }
 
@@ -233,10 +231,10 @@ export function StoreProvider({ children }) {
       wasOfflineRef.current = false
       return undefined
     }
+    if (gamesMode) return undefined
 
     if (!wasOfflineRef.current) {
       wasOfflineRef.current = true
-      langBeforeRef.current = lang()
       toast(tLang(lang(), simRef.current ? 'toast.simOn' : 'toast.offline'))
     }
 
@@ -246,19 +244,27 @@ export function StoreProvider({ children }) {
           const target = index + 1
           if (target <= stepRef.current) return
           setStep(target)
-          if (target === 4) setLang('en')
-          if (target === 5) setLang('fr')
           const event = EVENTS[index]
-          const eventLang = target === 4 ? 'en' : target === 5 ? 'fr' : stateRef.current.lang
-          const copy = event[eventLang] || event.fr
-          if (target < 3 || target > 5) toast(copy.msg)
+          const copy = event[stateRef.current.lang] || event.fr
+          if (target < EVENTS.length) toast(copy.msg)
         }, ms)
       )
     })
 
     return () => timers.forEach((id) => clearTimeout(id))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offlineNow, simRun, hydrated, state.j?.id, state.ended, state.signedIn, setLang, toast, tLang])
+  }, [offlineNow, simRun, hydrated, state.j?.id, state.ended, state.signedIn, gamesMode, toast, tLang])
+
+  useEffect(() => {
+    if (!hydrated || !offlineNow || gamesMode) return undefined
+    if (step < EVENTS.length) return undefined
+    const id = setTimeout(() => {
+      setGamesMode(true)
+      window.location.hash = '#/play'
+      toast(tLang(stateRef.current.lang, 'toast.games'))
+    }, 2200)
+    return () => clearTimeout(id)
+  }, [hydrated, offlineNow, gamesMode, step, toast, tLang])
 
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
@@ -287,6 +293,7 @@ export function StoreProvider({ children }) {
         hist: prev.hist
       }))
       setStep(0)
+      setGamesMode(false)
       toast(t('toast.welcome', { name: cleanName }))
       return profile
     },
@@ -315,6 +322,7 @@ export function StoreProvider({ children }) {
       ended: false
     }))
     setStep(0)
+    setGamesMode(false)
     toast(t('toast.guest'))
     return profile
   }, [t, toast, update])
@@ -341,6 +349,7 @@ export function StoreProvider({ children }) {
     (options = {}) => {
       update((prev) => ({ ...prev, signedIn: false }))
       setStep(0)
+      setGamesMode(false)
       setSimOffline(false)
       toast(options.silent ? '' : t(options.locked ? 'account.lockedToast' : 'account.signedOutToast'))
     },
@@ -393,6 +402,7 @@ export function StoreProvider({ children }) {
         return { ...prev, j: data }
       })
       setStep(0)
+      setGamesMode(false)
       toast(t(isNew ? 'journey.created' : 'journey.updated'))
     },
     [t, toast, update]
@@ -408,6 +418,7 @@ export function StoreProvider({ children }) {
       cap: freshCapsule(prev.profile?.name, prev.lang)
     }))
     setStep(0)
+    setGamesMode(false)
     toast(t('journey.created'))
   }, [t, toast, update])
 
@@ -545,20 +556,18 @@ export function StoreProvider({ children }) {
 
   const advance = useCallback(() => {
     if (!offlineRef.current) return
-    const target = Math.min(6, stepRef.current + 1)
+    const target = Math.min(EVENTS.length, stepRef.current + 1)
     if (target <= stepRef.current) return
     setStep(target)
-    if (target === 4) setLang('en')
-    if (target === 5) setLang('fr')
     const event = EVENTS[target - 1]
-    if (event && (target < 3 || target > 5)) {
-      const eventLang = target === 4 ? 'en' : target === 5 ? 'fr' : stateRef.current.lang
-      toast((event[eventLang] || event.fr).msg)
+    if (event && target < EVENTS.length) {
+      toast((event[stateRef.current.lang] || event.fr).msg)
     }
-  }, [setLang, toast])
+  }, [toast])
 
   const restartSimulation = useCallback(() => {
     setStep(0)
+    setGamesMode(false)
     setSimRun((value) => value + 1)
   }, [])
 
@@ -570,6 +579,7 @@ export function StoreProvider({ children }) {
     await clearState()
     setState(makeDefaultState(stateRef.current.lang))
     setStep(0)
+    setGamesMode(false)
     setSimOffline(false)
     setRunSafe()
     toast(t('toast.reset'))
@@ -600,6 +610,7 @@ export function StoreProvider({ children }) {
       state,
       ready: hydrated,
       step,
+      gamesMode,
       online,
       simOffline,
       offline: offlineNow,
@@ -639,6 +650,7 @@ export function StoreProvider({ children }) {
       state,
       hydrated,
       step,
+      gamesMode,
       online,
       simOffline,
       offlineNow,

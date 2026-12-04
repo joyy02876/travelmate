@@ -8,15 +8,12 @@ import {
   Compass,
   Flag,
   Gamepad2,
-  Home as HomeIcon,
   Hourglass,
   MapPin,
   Pencil,
   Plus,
   Radio,
   RotateCcw,
-  Stamp,
-  Users,
   Waves,
   WifiOff
 } from 'lucide-react'
@@ -28,10 +25,7 @@ import { EVENTS, JOURNEY_TYPES, SURF_SPOTS, todayISO } from '../lib/content'
 const EVENT_ICONS = {
   signal: WifiOff,
   waves: Waves,
-  tunnel: CircleDot,
-  flag: Stamp,
-  home: HomeIcon,
-  family: Users
+  tunnel: CircleDot
 }
 
 const blankJourney = (lang) => ({
@@ -283,7 +277,7 @@ export default function Journey() {
             type="button"
             className="btn btn--ghost btn--sm btn--block"
             onClick={advance}
-            disabled={!offline || step >= 6}
+            disabled={!offline || step >= EVENTS.length}
           >
             {t('journey.skip')}
             <ArrowRight size={14} />
