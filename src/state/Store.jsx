@@ -262,7 +262,7 @@ export function StoreProvider({ children }) {
       setGamesMode(true)
       window.location.hash = '#/play'
       toast(tLang(stateRef.current.lang, 'toast.games'))
-    }, 2200)
+    }, 1800)
     return () => clearTimeout(id)
   }, [hydrated, offlineNow, gamesMode, step, toast, tLang])
 

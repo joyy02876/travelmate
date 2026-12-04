@@ -1,19 +1,25 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
   Check,
   CircleHelp,
+  Compass,
   Fish,
+  Grid3X3,
   Layers,
   Lightbulb,
+  MapPin,
   Plus,
   RefreshCw,
   ScrollText,
+  Shuffle,
   Sparkles,
   Telescope,
+  Timer,
   Trophy,
-  Users
+  Users,
+  WifiOff
 } from 'lucide-react'
 import { FragMeter, PageHead } from '../components/Ui'
 import { useStore } from '../state/Store'
@@ -24,11 +30,56 @@ import {
   MEMORY_SYMBOLS,
   PRED_CATEGORIES,
   RIDDLES,
+  SURF_SPOTS,
   normalizeAnswer,
   shuffle
 } from '../lib/content'
 
 const DETECTIVE_TARGET = '🐠'
+
+const DIRECTIONS = [
+  { key: 'north', deg: 0 },
+  { key: 'east', deg: 90 },
+  { key: 'south', deg: 180 },
+  { key: 'west', deg: 270 }
+]
+
+const SCRAMBLE_SPOTS = SURF_SPOTS.filter((spot) => !spot.name.includes(' '))
+const TTT_LINES = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6]
+]
+
+const pick = (list) => list[Math.floor(Math.random() * list.length)]
+
+function scrambleName(name) {
+  let next = shuffle(name.split('')).join('')
+  let tries = 0
+  while (next === name && tries < 6) {
+    next = shuffle(name.split('')).join('')
+    tries += 1
+  }
+  return next
+}
+
+function buildSpotRound() {
+  const target = pick(SURF_SPOTS)
+  const decoys = shuffle(SURF_SPOTS.filter((spot) => spot.id !== target.id)).slice(0, 2)
+  return { target, options: shuffle([target, ...decoys]) }
+}
+
+function tttWinner(board) {
+  const line = TTT_LINES.find(([a, b, c]) => board[a] && board[a] === board[b] && board[a] === board[c])
+  if (line) return board[line[0]]
+  if (board.every(Boolean)) return 'draw'
+  return null
+}
 
 function buildDetective() {
   const pool = DECK_EMOJIS.filter((emoji) => emoji !== DETECTIVE_TARGET)
@@ -48,7 +99,7 @@ function buildDeck(pairs) {
 }
 
 export default function Play() {
-  const { t, state } = useStore()
+  const { t, state, offline } = useStore()
   const { cap } = state
 
   return (
@@ -64,6 +115,18 @@ export default function Play() {
           </Link>
         }
       />
+
+      <div className={`card perk ${offline ? 'is-live' : ''}`}>
+        <span className="perk__icon">
+          <WifiOff size={20} />
+        </span>
+        <div className="perk__copy">
+          <span className="card__label">{offline ? t('play.perkLive') : t('play.perkOnline')}</span>
+          <b>{t('play.perkTitle')}</b>
+          <span className="tiny faint">{t('play.perkBody')}</span>
+        </div>
+        <span className="badge badge--gold">{t('play.perkBadge')}</span>
+      </div>
 
       <div className="card play-head">
         <div className="between">
@@ -90,6 +153,11 @@ export default function Play() {
         <Memory />
         <Predictions />
         <Crew />
+        <CompassGame />
+        <Scramble />
+        <Lighthouse />
+        <SpotGuess />
+        <TicTacToe />
       </div>
     </div>
   )
@@ -128,6 +196,7 @@ function Detective() {
           <h3 className="h3 serif">{t('game.detective.title')}</h3>
           <p className="small muted" style={{ margin: 0 }}>{t('game.detective.desc')}</p>
         </div>
+        <span className="game-no">01</span>
       </div>
 
       <div className="between">
@@ -219,6 +288,7 @@ function Riddles() {
           <h3 className="h3 serif">{t('game.riddles.title')}</h3>
           <p className="small muted" style={{ margin: 0 }}>{t('game.riddles.desc')}</p>
         </div>
+        <span className="game-no">02</span>
       </div>
       <div className="between">
         <span className="badge badge--sea">
@@ -318,6 +388,7 @@ function Memory() {
           <h3 className="h3 serif">{t('game.memory.title')}</h3>
           <p className="small muted" style={{ margin: 0 }}>{t('game.memory.desc')}</p>
         </div>
+        <span className="game-no">03</span>
       </div>
 
       <div className="between">
@@ -402,6 +473,7 @@ function Predictions() {
           <h3 className="h3 serif">{t('game.pred.title')}</h3>
           <p className="small muted" style={{ margin: 0 }}>{t('game.pred.desc')}</p>
         </div>
+        <span className="game-no">04</span>
       </div>
 
       <form className="stack-sm" onSubmit={submit}>
@@ -493,6 +565,7 @@ function Crew() {
           <h3 className="h3 serif">{t('game.crew.title')}</h3>
           <p className="small muted" style={{ margin: 0 }}>{t('game.crew.desc')}</p>
         </div>
+        <span className="game-no">05</span>
       </div>
 
       <div className="card card--quiet">
@@ -524,6 +597,385 @@ function Crew() {
             {done ? t('game.saved') : t('game.submit')}
           </button>
         </div>
+      </div>
+    </section>
+  )
+}
+
+function CompassGame() {
+  const { t } = useStore()
+  const [target, setTarget] = useState(() => pick(DIRECTIONS))
+  const [picked, setPicked] = useState(null)
+  const [score, setScore] = useState(0)
+  const [round, setRound] = useState(1)
+
+  const choose = (dir) => {
+    if (picked) return
+    setPicked(dir)
+    if (dir.key === target.key) setScore((value) => value + 1)
+  }
+
+  const next = () => {
+    let dir = pick(DIRECTIONS)
+    while (dir.key === target.key) dir = pick(DIRECTIONS)
+    setTarget(dir)
+    setPicked(null)
+    setRound((value) => value + 1)
+  }
+
+  return (
+    <section className="card game-card">
+      <div className="game-card__head">
+        <span className="game-icon game-icon--sea"><Compass size={21} /></span>
+        <div className="stack-sm" style={{ gap: 3 }}>
+          <h3 className="h3 serif">{t('game.compass.title')}</h3>
+          <p className="small muted" style={{ margin: 0 }}>{t('game.compass.desc')}</p>
+        </div>
+        <span className="game-no">06</span>
+      </div>
+
+      <div className="between">
+        <span className="badge badge--gold">{t('game.compass.ask', { deg: target.deg })}</span>
+        <div className="game-meta">
+          <span>{t('game.score')} <b>{score}</b></span>
+          <span>{t('game.round')} <b>{round}</b></span>
+        </div>
+      </div>
+
+      <div className="row">
+        {DIRECTIONS.map((dir) => (
+          <button
+            key={dir.key}
+            type="button"
+            className={`chip ${picked?.key === dir.key ? 'is-on' : ''}`}
+            onClick={() => choose(dir)}
+            disabled={Boolean(picked)}
+          >
+            {t(`game.${dir.key}`)}
+          </button>
+        ))}
+      </div>
+
+      {picked && (
+        <div className="between">
+          <span className={`badge ${picked.key === target.key ? 'badge--sea' : 'badge--coral'}`}>
+            {picked.key === target.key
+              ? t('game.good')
+              : `${t('game.compass.was')} ${t(`game.${target.key}`)}`}
+          </span>
+          <button type="button" className="btn btn--line btn--sm" onClick={next}>
+            <RefreshCw size={14} />
+            {t('game.next')}
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Scramble() {
+  const { t, state } = useStore()
+  const [round, setRound] = useState(() => {
+    const spot = pick(SCRAMBLE_SPOTS)
+    return { spot, letters: scrambleName(spot.name), number: 1 }
+  })
+  const [answer, setAnswer] = useState('')
+  const [result, setResult] = useState(null)
+  const [score, setScore] = useState(0)
+
+  const submit = (event) => {
+    event.preventDefault()
+    if (result === 'good') return
+    if (normalizeAnswer(answer) === normalizeAnswer(round.spot.name)) {
+      setResult('good')
+      setScore((value) => value + 1)
+    } else {
+      setResult('bad')
+    }
+  }
+
+  const next = () => {
+    const spot = pick(SCRAMBLE_SPOTS)
+    setRound((prev) => ({ spot, letters: scrambleName(spot.name), number: prev.number + 1 }))
+    setAnswer('')
+    setResult(null)
+  }
+
+  return (
+    <section className="card game-card">
+      <div className="game-card__head">
+        <span className="game-icon"><Shuffle size={21} /></span>
+        <div className="stack-sm" style={{ gap: 3 }}>
+          <h3 className="h3 serif">{t('game.scramble.title')}</h3>
+          <p className="small muted" style={{ margin: 0 }}>{t('game.scramble.desc')}</p>
+        </div>
+        <span className="game-no">07</span>
+      </div>
+
+      <div className="between">
+        <span className="badge badge--sea">
+          {t('game.scramble.clue', {
+            place: round.spot.place[state.lang] || round.spot.place.fr,
+            country: round.spot.country
+          })}
+        </span>
+        <div className="game-meta">
+          <span>{t('game.score')} <b>{score}</b></span>
+          <span>{t('game.round')} <b>{round.number}</b></span>
+        </div>
+      </div>
+
+      <p className="scramble-word">{round.letters}</p>
+
+      <form className="answer-row" onSubmit={submit}>
+        <input
+          className="input"
+          value={answer}
+          onChange={(event) => {
+            setAnswer(event.target.value)
+            setResult(null)
+          }}
+          placeholder={t('game.answer')}
+          aria-label={t('game.answer')}
+          disabled={result === 'good'}
+        />
+        <button type="submit" className="btn btn--gold btn--sm" disabled={result === 'good'}>
+          {t('game.submit')}
+        </button>
+      </form>
+
+      {result && (
+        <div className="between">
+          <span className={`badge ${result === 'good' ? 'badge--sea' : 'badge--coral'}`}>
+            {result === 'good' ? t('game.good') : t('game.scramble.was')}
+          </span>
+          <button type="button" className="btn btn--line btn--sm" onClick={next}>
+            <RefreshCw size={14} />
+            {t('game.next')}
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function Lighthouse() {
+  const { t } = useStore()
+  const [target, setTarget] = useState(() => 20 + Math.random() * 60)
+  const [hits, setHits] = useState(0)
+  const [round, setRound] = useState(1)
+  const [running, setRunning] = useState(true)
+  const [result, setResult] = useState(null)
+  const [beamKey, setBeamKey] = useState(0)
+  const trackRef = useRef(null)
+  const markerRef = useRef(null)
+
+  const stop = () => {
+    if (!running || !trackRef.current || !markerRef.current) return
+    const track = trackRef.current.getBoundingClientRect()
+    const marker = markerRef.current.getBoundingClientRect()
+    const position = ((marker.left + marker.width / 2 - track.left) / track.width) * 100
+    const hit = Math.abs(position - target) <= 14
+    setRunning(false)
+    setResult(hit ? 'good' : 'bad')
+    if (hit) setHits((value) => value + 1)
+  }
+
+  const next = () => {
+    setTarget(20 + Math.random() * 60)
+    setResult(null)
+    setRunning(true)
+    setRound((value) => value + 1)
+    setBeamKey((value) => value + 1)
+  }
+
+  return (
+    <section className="card game-card card--wide">
+      <div className="game-card__head">
+        <span className="game-icon"><Timer size={21} /></span>
+        <div className="stack-sm" style={{ gap: 3 }}>
+          <h3 className="h3 serif">{t('game.beam.title')}</h3>
+          <p className="small muted" style={{ margin: 0 }}>{t('game.beam.desc')}</p>
+        </div>
+        <span className="game-no">08</span>
+      </div>
+
+      <div className="between">
+        <span className="badge badge--gold">{t('game.beam.zone')}</span>
+        <div className="game-meta">
+          <span>{t('game.score')} <b>{hits}</b></span>
+          <span>{t('game.round')} <b>{round}</b></span>
+        </div>
+      </div>
+
+      <div className="beam-track" ref={trackRef} aria-hidden="true">
+        <span className="beam-zone" style={{ left: `${target - 14}%`, width: '28%' }} />
+        <span
+          key={beamKey}
+          ref={markerRef}
+          className={`beam-marker ${running ? '' : 'is-paused'}`}
+        />
+      </div>
+
+      <button
+        type="button"
+        className="btn btn--gold btn--block"
+        onClick={stop}
+        disabled={!running}
+      >
+        <Timer size={15} />
+        {t('game.beam.stop')}
+      </button>
+
+      {result && (
+        <div className="between" role="status">
+          <span className={`badge ${result === 'good' ? 'badge--sea' : 'badge--coral'}`}>
+            {result === 'good' ? t('game.good') : t('game.beam.missed')}
+          </span>
+          <button type="button" className="btn btn--line btn--sm" onClick={next}>
+            <RefreshCw size={14} />
+            {t('game.next')}
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function SpotGuess() {
+  const { t, state } = useStore()
+  const [round, setRound] = useState(buildSpotRound)
+  const [roundNo, setRoundNo] = useState(1)
+  const [picked, setPicked] = useState(null)
+  const [score, setScore] = useState(0)
+
+  const choose = (id) => {
+    if (picked) return
+    setPicked(id)
+    if (id === round.target.id) setScore((value) => value + 1)
+  }
+
+  const next = () => {
+    setRound(buildSpotRound())
+    setRoundNo((value) => value + 1)
+    setPicked(null)
+  }
+
+  return (
+    <section className="card game-card">
+      <div className="game-card__head">
+        <span className="game-icon game-icon--sea"><MapPin size={21} /></span>
+        <div className="stack-sm" style={{ gap: 3 }}>
+          <h3 className="h3 serif">{t('game.spot.title')}</h3>
+          <p className="small muted" style={{ margin: 0 }}>{t('game.spot.desc')}</p>
+        </div>
+        <span className="game-no">09</span>
+      </div>
+
+      <div className="game-meta">
+        <span>{t('game.score')} <b>{score}</b></span>
+        <span>{t('game.round')} <b>{roundNo}</b></span>
+      </div>
+
+      <div className="card card--quiet stack-sm" style={{ gap: 4 }}>
+        <span className="card__label">{t('game.spot.ask')}</span>
+        <b>{round.target.place[state.lang] || round.target.place.fr} · {round.target.country}</b>
+        <span className="tiny faint">
+          {(round.target.season[state.lang] || round.target.season.fr)} · {(round.target.swell[state.lang] || round.target.swell.fr)}
+        </span>
+      </div>
+
+      <div className="row">
+        {round.options.map((spot) => (
+          <button
+            key={spot.id}
+            type="button"
+            className={`chip ${picked === spot.id ? 'is-on' : ''}`}
+            onClick={() => choose(spot.id)}
+            disabled={Boolean(picked)}
+          >
+            {spot.name}
+          </button>
+        ))}
+      </div>
+
+      {picked && (
+        <div className="between">
+          <span className={`badge ${picked === round.target.id ? 'badge--sea' : 'badge--coral'}`}>
+            {picked === round.target.id ? t('game.good') : `${t('game.spot.was')} ${round.target.name}`}
+          </span>
+          <button type="button" className="btn btn--line btn--sm" onClick={next}>
+            <RefreshCw size={14} />
+            {t('game.next')}
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function TicTacToe() {
+  const { t } = useStore()
+  const [game, setGame] = useState(() => ({ board: Array(9).fill(null), turn: 'wave' }))
+  const { board, turn } = game
+  const winner = tttWinner(board)
+
+  const play = (index) => {
+    setGame((prev) => {
+      if (prev.board[index] || tttWinner(prev.board)) return prev
+      const next = [...prev.board]
+      next[index] = prev.turn
+      return {
+        board: next,
+        turn: tttWinner(next) ? prev.turn : prev.turn === 'wave' ? 'anchor' : 'wave'
+      }
+    })
+  }
+
+  const reset = () => setGame({ board: Array(9).fill(null), turn: 'wave' })
+
+  const status = winner === 'wave'
+    ? t('game.ttt.waveWin')
+    : winner === 'anchor'
+      ? t('game.ttt.anchorWin')
+      : winner === 'draw'
+        ? t('game.ttt.draw')
+        : turn === 'wave'
+          ? t('game.ttt.waveTurn')
+          : t('game.ttt.anchorTurn')
+
+  return (
+    <section className="card game-card">
+      <div className="game-card__head">
+        <span className="game-icon game-icon--sea"><Grid3X3 size={21} /></span>
+        <div className="stack-sm" style={{ gap: 3 }}>
+          <h3 className="h3 serif">{t('game.ttt.title')}</h3>
+          <p className="small muted" style={{ margin: 0 }}>{t('game.ttt.desc')}</p>
+        </div>
+        <span className="game-no">10</span>
+      </div>
+
+      <div className="between">
+        <span className={`badge ${winner === 'draw' ? 'badge--gold' : 'badge--sea'}`} role="status">{status}</span>
+        <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>
+          <RefreshCw size={14} />
+          {t('game.again')}
+        </button>
+      </div>
+
+      <div className="ttt-grid" role="grid" aria-label={t('game.ttt.title')}>
+        {board.map((mark, index) => (
+          <button
+            key={index}
+            type="button"
+            className={`ttt-cell ${mark ? `is-${mark}` : ''}`}
+            onClick={() => play(index)}
+            disabled={Boolean(mark) || Boolean(winner)}
+            aria-label={t('game.ttt.cell', { n: index + 1 })}
+          >
+            {mark === 'wave' ? '🌊' : mark === 'anchor' ? '⚓' : ''}
+          </button>
+        ))}
       </div>
     </section>
   )

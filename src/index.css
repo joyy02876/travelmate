@@ -194,12 +194,12 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.2rem 0; }
   top: 0;
   z-index: 40;
   padding-top: var(--safe-t);
-  background: linear-gradient(180deg, var(--glass), rgba(7, 17, 31, 0.35));
+  background: linear-gradient(180deg, rgba(7, 17, 31, 0.94), rgba(7, 17, 31, 0.8));
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
-html[data-theme='day'] .topbar { background: linear-gradient(180deg, var(--glass), rgba(244, 238, 226, 0.35)); }
+html[data-theme='day'] .topbar { background: linear-gradient(180deg, rgba(250, 246, 236, 0.94), rgba(250, 246, 236, 0.82)); }
 .topbar__inner {
   display: flex; align-items: center; gap: 14px;
   min-height: 62px;
@@ -284,12 +284,12 @@ html[data-theme='day'] .topbar { background: linear-gradient(180deg, var(--glass
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
   display: none;
   padding: 0 4px calc(var(--safe-b));
-  background: linear-gradient(180deg, rgba(7,17,31,.4), var(--glass));
+  background: linear-gradient(180deg, rgba(7,17,31,.78), rgba(7,17,31,.96));
   border-top: 1px solid var(--line);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
-html[data-theme='day'] .tabbar { background: linear-gradient(180deg, rgba(250,246,236,.4), var(--glass)); }
+html[data-theme='day'] .tabbar { background: linear-gradient(180deg, rgba(250,246,236,.82), rgba(250,246,236,.97)); }
 .tabbar__grid { display: grid; grid-template-columns: repeat(5, 1fr); }
 .tab {
   position: relative;
@@ -557,6 +557,23 @@ html[data-theme='day'] .feature-band { background: radial-gradient(80% 140% at 1
 
 /* ---------- Games / activity cards ---------- */
 .play-head { display: grid; gap: 14px; margin-bottom: 20px; }
+.perk {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  border-color: rgba(217,184,120,.34);
+  background: linear-gradient(135deg, rgba(217,184,120,.12), rgba(47,169,184,.05));
+}
+.perk.is-live {
+  border-color: rgba(111,214,196,.45);
+  background: linear-gradient(135deg, rgba(47,169,184,.16), rgba(217,184,120,.06));
+}
+.perk__icon {
+  width: 44px; height: 44px; flex: none; border-radius: 13px;
+  display: grid; place-items: center; color: var(--gold);
+  background: rgba(217,184,120,.14); border: 1px solid var(--line);
+}
+.perk.is-live .perk__icon { color: var(--sea); background: rgba(47,169,184,.16); }
+.perk__copy { flex: 1 1 180px; min-width: 0; display: grid; gap: 2px; }
+.perk__copy b { font-family: var(--font-display); font-size: 1.08rem; }
 .fragment-meter { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .frag {
   display: inline-flex; align-items: center; gap: 6px;
@@ -571,6 +588,11 @@ html[data-theme='day'] .feature-band { background: radial-gradient(80% 140% at 1
 @media (max-width: 860px) { .game-grid { grid-template-columns: 1fr; } }
 .game-card { display: grid; gap: 12px; }
 .game-card__head { display: flex; align-items: flex-start; gap: 12px; }
+.game-no {
+  margin-left: auto; flex: none;
+  font-family: var(--font-display); font-size: .82rem; letter-spacing: .12em;
+  color: var(--faint); padding-top: 3px;
+}
 .game-icon {
   width: 44px; height: 44px; flex: none; border-radius: 14px;
   display: grid; place-items: center; color: var(--gold);
@@ -612,6 +634,54 @@ html[data-theme='day'] .fish-grid { background: rgba(255,255,255,.5); }
 .riddle-hint { color: var(--sea); font-size: .82rem; }
 .answer-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .answer-row input { flex: 1 1 140px; }
+
+.scramble-word {
+  font-family: var(--font-display); font-size: clamp(1.35rem, 5vw, 1.9rem);
+  letter-spacing: .28em; text-transform: uppercase; color: var(--gold-2);
+  margin: 2px 0; overflow-wrap: anywhere;
+}
+
+.beam-track {
+  position: relative; height: 56px; border-radius: 15px; overflow: hidden;
+  border: 1px solid var(--line); background: rgba(2,8,15,.42);
+}
+.beam-zone {
+  position: absolute; top: 0; bottom: 0;
+  background: linear-gradient(180deg, rgba(242,221,170,.34), rgba(217,184,120,.16));
+  border-left: 1px solid rgba(242,221,170,.6);
+  border-right: 1px solid rgba(242,221,170,.6);
+  box-shadow: inset 0 0 26px rgba(242,221,170,.22);
+}
+.beam-marker {
+  position: absolute; top: 8px; bottom: 8px; left: 0; width: 3px; margin-left: -1.5px;
+  border-radius: 3px; background: linear-gradient(180deg, #fff, #f2ddaa);
+  box-shadow: 0 0 16px rgba(242,221,170,.85);
+  animation: beam-sweep 2.4s ease-in-out infinite alternate;
+}
+.beam-marker.is-paused { animation-play-state: paused; }
+@keyframes beam-sweep {
+  from { left: 0; }
+  to { left: calc(100% - 3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam-marker { animation-duration: 3.6s; }
+}
+html[data-theme='day'] .beam-track { background: rgba(255,255,255,.55); }
+
+.ttt-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+  width: 100%; max-width: 306px; margin-inline: auto;
+}
+.ttt-cell {
+  aspect-ratio: 1 / 1; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.03); display: grid; place-items: center;
+  font-size: 1.65rem; transition: background .2s, border-color .2s;
+}
+.ttt-cell:hover:not(:disabled) { border-color: var(--line-strong); background: rgba(255,255,255,.06); }
+.ttt-cell.is-wave { background: rgba(47,169,184,.14); border-color: rgba(111,214,196,.36); }
+.ttt-cell.is-anchor { background: rgba(217,184,120,.13); border-color: rgba(217,184,120,.36); }
+html[data-theme='day'] .ttt-cell { background: rgba(255,255,255,.55); }
+html[data-theme='day'] .ttt-cell:hover:not(:disabled) { background: #fff; }
 
 .check-list { display: grid; gap: 2px; }
 .check-item {

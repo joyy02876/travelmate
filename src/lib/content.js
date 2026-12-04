@@ -2,7 +2,7 @@ export const LEVELS = ['deckhand', 'navigator', 'captain']
 export const EMBLEMS = ['wave', 'anchor', 'sun', 'shell']
 export const JOURNEY_TYPES = ['train', 'plane', 'bus', 'car', 'boat', 'other']
 
-export const EVENT_TIMES = [1200, 3400, 6200]
+export const EVENT_TIMES = [800, 2400, 4200]
 
 export const EVENTS = [
   {
@@ -20,8 +20,8 @@ export const EVENTS = [
   {
     id: 3,
     icon: 'tunnel',
-    fr: { title: 'Entrée du tunnel', msg: 'Vous entrez dans le tunnel.' },
-    en: { title: 'Entering the tunnel', msg: 'You are entering the tunnel.' }
+    fr: { title: 'Entrée du tunnel', msg: 'Vous entrez dans le tunnel. Dix jeux vous attendent.' },
+    en: { title: 'Entering the tunnel', msg: 'You are entering the tunnel. Ten games are waiting.' }
   },
 ]
 

@@ -89,7 +89,7 @@ export default function Home() {
             </div>
             <span className="sep" />
             <div className="stat">
-              <b>5</b>
+              <b>10</b>
               <span>{t('home.stat2')}</span>
             </div>
             <span className="sep" />
