@@ -111,6 +111,7 @@ export function StoreProvider({ children }) {
   const onlineRef = useRef(online)
   const simRef = useRef(simOffline)
   const wasOfflineRef = useRef(false)
+  const bootedOfflineRef = useRef(typeof navigator !== 'undefined' && !navigator.onLine)
 
   stateRef.current = state
   stepRef.current = step
@@ -215,6 +216,7 @@ export function StoreProvider({ children }) {
     const lang = () => stateRef.current.lang
 
     if (!offlineNow) {
+      bootedOfflineRef.current = false
       if (wasOfflineRef.current) {
         wasOfflineRef.current = false
         if (stepRef.current > 0) setStep(0)
@@ -232,6 +234,12 @@ export function StoreProvider({ children }) {
       return undefined
     }
     if (gamesMode) return undefined
+
+    // Opening the app already offline should not replay the tunnel and redirect away from deep links.
+    if (bootedOfflineRef.current) {
+      wasOfflineRef.current = true
+      return undefined
+    }
 
     if (!wasOfflineRef.current) {
       wasOfflineRef.current = true

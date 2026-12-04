@@ -536,6 +536,11 @@ html[data-theme='day'] .card { background: linear-gradient(165deg, var(--card-a)
 .stat b { font-family: var(--font-display); font-size: 1.5rem; font-weight: 520; color: var(--gold-2); line-height: 1; }
 .stat span { font-size: .6rem; letter-spacing: .18em; text-transform: uppercase; color: var(--faint); font-weight: 700; }
 .stat-row .sep { width: 1px; height: 26px; background: var(--line); }
+@media (max-width: 640px) {
+  .stat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  .stat-row .sep { display: none; }
+  .stat span { font-size: .55rem; letter-spacing: .12em; line-height: 1.35; }
+}
 
 .feature-band {
   position: relative; display: grid; grid-template-columns: 1fr auto; gap: 26px; align-items: center;

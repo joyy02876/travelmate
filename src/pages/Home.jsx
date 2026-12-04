@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Compass,
   Download,
-  Gamepad2,
   Hourglass,
   Layers,
   MapPin,
@@ -63,8 +62,8 @@ export default function Home() {
               <Compass size={16} />
               {t('home.cta')}
             </Link>
-            <Link to="/play" className="btn btn--line">
-              <Gamepad2 size={16} />
+            <Link to="/surf" className="btn btn--line">
+              <MapPin size={16} />
               {t('home.cta2')}
             </Link>
           </div>
@@ -94,7 +93,7 @@ export default function Home() {
             </div>
             <span className="sep" />
             <div className="stat">
-              <b>0</b>
+              <b>100%</b>
               <span>{t('home.stat3')}</span>
             </div>
           </div>
